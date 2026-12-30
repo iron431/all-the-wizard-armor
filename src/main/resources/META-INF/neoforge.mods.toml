@@ -55,9 +55,16 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="irons_spellbooks"
 type="required"
-# This version range declares a minimum of the current minecraft version up to but not including the next major version
-versionRange="[${irons_spells_version},)"
-ordering="NONE"
+# Each API break bumps the major version
+versionRange="${irons_spells_version_range}"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="skillcasting"
+type="required"
+versionRange="${skillcasting_version_range}"
+ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]

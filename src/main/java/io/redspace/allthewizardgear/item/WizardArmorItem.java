@@ -3,11 +3,9 @@ package io.redspace.allthewizardgear.item;
 import io.redspace.allthewizardgear.AllTheWizardGear;
 import io.redspace.allthewizardgear.StartupConfig;
 import io.redspace.allthewizardgear.client.armor.GenericArmorModel;
-import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
-import io.redspace.ironsspellbooks.api.spells.IPresetSpellContainer;
-import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
+import io.redspace.ironsspellbooks.item.armor.ExtendedArmorItem;
 import io.redspace.ironsspellbooks.registries.ArmorMaterialRegistry;
-import io.redspace.ironsspellbooks.registries.ComponentRegistry;
+import io.redspace.ironsspellbooks.registries.AttributeRegistry;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -16,7 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -31,7 +28,7 @@ import javax.annotation.Nullable;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-public class WizardArmorItem extends ArmorItem implements GeoItem, IPresetSpellContainer {
+public class WizardArmorItem extends ArmorItem implements GeoItem {
     class Cache<T> {
         Cache(Supplier<T> supplier) {
             this.supplier = supplier;
@@ -67,9 +64,17 @@ public class WizardArmorItem extends ArmorItem implements GeoItem, IPresetSpellC
     }
 
     public WizardArmorItem(Supplier<StartupConfig.ArmorSetData> config, Type type, Rarity rarity) {
-        super(ArmorMaterialRegistry.SCHOOL, type, new Properties().stacksTo(1).fireResistant().rarity(rarity));
+        super(ArmorMaterialRegistry.SCHOOL, type, armorProperties(type, rarity));
         this.config = config;
         this.defaultModifiers = new Cache<>(() -> makeAttributeMap(config.get(), type.getSlot()));
+    }
+
+    private static Properties armorProperties(Type type, Rarity rarity) {
+        Properties properties = new Properties().stacksTo(1).fireResistant().rarity(rarity);
+        if (type == Type.CHESTPLATE) {
+            return ExtendedArmorItem.imbuable(properties);
+        }
+        return properties;
     }
 
     private ItemAttributeModifiers makeAttributeMap(StartupConfig.ArmorSetData config, EquipmentSlot slot) {
@@ -151,18 +156,5 @@ public class WizardArmorItem extends ArmorItem implements GeoItem, IPresetSpellC
                 return this.renderer;
             }
         });
-    }
-
-    @Override
-    public void initializeSpellContainer(ItemStack itemStack) {
-        if (itemStack != null) {
-            Item var3 = itemStack.getItem();
-            if (var3 instanceof ArmorItem armorItem) {
-                if (armorItem.getType() == Type.CHESTPLATE && !ISpellContainer.isSpellContainer(itemStack)) {
-                    ISpellContainer spellContainer = ISpellContainer.create(1, true, true);
-                    itemStack.set(ComponentRegistry.SPELL_CONTAINER, spellContainer);
-                }
-            }
-        }
     }
 }
