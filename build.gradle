@@ -3,6 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.neoforged.gradle.userdev' version '7.0.182'
+    id 'me.modmuss50.mod-publish-plugin' version '2.1.1'
 }
 
 version = mod_version
@@ -195,6 +196,31 @@ publishing {
                 basic(BasicAuthentication)
             }
         }
+    }
+}
+
+publishMods {
+    def loader = "neoforge"
+    def projectCurseforge = "927064"
+    def slug = "all-the-wizard-gear"
+    def latestChangesContent = project.file("LATEST_CHANGES.MD").text
+
+    displayName = "${mod_id}-${mod_version}"
+    changelog = latestChangesContent.trim()
+    // STABLE | BETA | ALPHA
+    type = STABLE
+    modLoaders.add(loader)
+    file = tasks.jar.archiveFile
+
+    curseforge {
+        accessToken = System.getenv("CURSEFORGE_PUBLISH")
+        projectId = projectCurseforge
+        projectSlug = slug
+        minecraftVersions.add(minecraft_version)
+        client = true
+        server = true
+        requires("irons-spells-n-spellbooks")
+        optional("allthemodium")
     }
 }
 
